@@ -1,0 +1,9 @@
+{
+  "source_rows": 3150,
+  "source_columns": 14,
+  "churned": 495,
+  "retained": 2655,
+  "exact_duplicate_rows": 300,
+  "blank_fields": 0,
+  "source_mirror_blob_sha": "56cc953f51afe729538783c7e16627bb9dd71ac3"
+}

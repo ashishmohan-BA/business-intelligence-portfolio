@@ -1,0 +1,7 @@
+artifacts/
+reports/*.csv
+reports/*.png
+reports/test_metrics.json
+__pycache__/
+.pytest_cache/
+.venv/

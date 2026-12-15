@@ -2,7 +2,7 @@
 
 **Ashish Mohan | BI Analyst · Healthcare Analytics · Data & Decision Support**
 
-Twenty compact, reproducible analytics case studies using original fictional data. The portfolio emphasizes business questions, metric definitions, SQL, data quality and operational decisions. Selected cases include Python ML/statistics and DAX examples. All results are demonstrations, not employer results.
+Twenty compact, reproducible analytics case studies using original fictional data, plus an AI predictive modeling project using a real public UCI dataset. The portfolio emphasizes business questions, metric definitions, SQL, data quality and operational decisions. Selected cases include Python ML/statistics and DAX examples. All results are portfolio demonstrations, not employer results.
 
 ## Run all 20 projects
 
@@ -39,8 +39,12 @@ Generated CSV files are placed in `outputs/`. Run one case by passing its folder
 | [Governed Semantic Model & RLS](19-semantic-security/) | Power BI / DAX / access controls |
 | [Executive KPI Narrative & Decision Support](20-executive-kpi/) | SQL / BI automation / governed analytics |
 
+## Flagship AI project (real public data)
+
+[21. AI Customer Churn Prediction & Retention Intelligence](21-ai-customer-churn/) — 3,150 real historical customer records; model comparison, holdout evaluation, feature importance, Streamlit dashboard and CI training.
+
 ## Recommended review path
 Start with healthcare operations, CRM reconciliation, marketing attribution, dimensional modeling, incremental ELT and no-show risk. Each folder includes the business question, SQL, a reproducible result and a dashboard design. Power BI/Tableau design notes are specifications, not published native workbooks. Cloud/dbt examples are local prototypes or design references, not deployed integrations.
 
 ## Data ethics
-All data are fictional; no patient records, company systems, credentials or proprietary code. Predictive examples are educational and not validated for clinical use.
+Projects 01–20 use fictional data. Project 21 uses attributed public UCI data. No private patient records, company systems, credentials or proprietary code. Predictive examples are educational and not validated for clinical use.
