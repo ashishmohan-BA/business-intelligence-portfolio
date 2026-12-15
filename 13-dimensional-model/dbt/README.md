@@ -1,0 +1,1 @@
+Illustrative dbt model and tests, not a full dbt project. Supply stg_sales, dim_location and dim_product, a dbt project and a warehouse profile before execution. The runnable SQLite star schema is in ../analysis.sql.

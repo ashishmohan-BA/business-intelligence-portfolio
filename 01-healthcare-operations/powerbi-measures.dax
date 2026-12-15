@@ -1,0 +1,5 @@
+-- Import visits from the fictional schema. Define measures in Power BI Desktop.
+Scheduled = COUNTROWS(visits)
+Completed = CALCULATE(COUNTROWS(visits), visits[status] = "Completed")
+Noncompletion % = DIVIDE([Scheduled] - [Completed], [Scheduled])
+Production per Hour = DIVIDE(SUM(visits[production]), SUM(visits[provider_hours]))

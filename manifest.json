@@ -1,0 +1,22 @@
+{
+  "01-healthcare-operations": 2,
+  "02-revenue-cycle": 2,
+  "03-patient-no-show": 2,
+  "04-wait-time": 2,
+  "05-marketing-attribution": 2,
+  "06-workforce-vacancy": 2,
+  "07-source-reconciliation": 5,
+  "08-manufacturing-oee": 2,
+  "09-inventory": 4,
+  "10-financial-planning": 2,
+  "11-retention-cohort": 5,
+  "12-sales-forecast": 4,
+  "13-dimensional-model": 4,
+  "14-incremental-elt": 3,
+  "15-data-quality": 4,
+  "16-claims-denials": 2,
+  "17-experimentation": 1,
+  "18-contact-center": 2,
+  "19-semantic-security": 3,
+  "20-executive-kpi": 4
+}

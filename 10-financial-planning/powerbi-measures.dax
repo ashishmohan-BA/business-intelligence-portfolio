@@ -1,0 +1,4 @@
+Budget = SUM(costs[budget])
+Actual = SUM(costs[actual])
+Unfavorable Variance = [Actual] - [Budget]
+Variance % = DIVIDE([Unfavorable Variance], [Budget])
