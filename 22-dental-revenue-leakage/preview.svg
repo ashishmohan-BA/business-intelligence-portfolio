@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 455" role="img" aria-label="Dental dashboard summary">
+<rect width="960" height="455" rx="18" fill="#edf3f2"/>
+<path d="M18 0h924q18 0 18 18v112H0V18Q0 0 18 0Z" fill="#103b3a"/>
+<g font-family="system-ui,sans-serif"><text x="30" y="40" fill="#9dddd0" font-size="14" letter-spacing="3">DENTAL OPERATIONS CASE STUDY</text>
+<text x="30" y="82" fill="#fff" font-size="35" font-weight="700">Schedule exposure &amp; payments</text>
+<text x="30" y="108" fill="#d4e9e3" font-size="15">Two public datasets. Two separate questions. No appointment-to-payment join.</text>
+<rect x="26" y="151" width="908" height="144" rx="12" fill="#fff"/>
+<text x="46" y="180" fill="#00655b" font-size="14" font-weight="700" letter-spacing="2">01 / RIYADH CLINIC · 2019</text>
+<g fill="#162b38" font-weight="750" font-size="33"><text x="46" y="233">196,018</text><text x="325" y="233">42.68%</text><text x="615" y="233">50,830.8 h</text></g>
+<g fill="#47606c" font-size="16"><text x="46" y="262">Booked records</text><text x="325" y="262">No-show rate</text><text x="615" y="262">Scheduled hours tied to no-shows</text></g>
+<rect x="26" y="316" width="908" height="114" rx="12" fill="#fff"/>
+<text x="46" y="347" fill="#00655b" font-size="14" font-weight="700" letter-spacing="2">02 / U.S. MEDICAID · 2023 · D0120</text>
+<g fill="#162b38" font-size="27" font-weight="700"><text x="46" y="393">$25.48</text><text x="325" y="393">$29.64</text></g>
+<g fill="#47606c" font-size="16"><text x="153" y="393">Kentucky</text><text x="434" y="393">U.S. benchmark</text><text x="615" y="393">Paid per published claim line</text></g></g></svg>

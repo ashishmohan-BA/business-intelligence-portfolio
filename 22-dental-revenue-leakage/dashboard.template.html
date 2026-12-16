@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dental operations | Schedule exposure &amp; payments</title>
+<style>
+:root{--ink:#162b38;--teal:#00655b;--muted:#47606c;--line:#d4e2e2;--sheet:#fff}
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:#103b3a;color:white;padding:45px max(22px,calc((100vw - 1080px)/2))}
+header p{margin:.4rem 0;color:#d4e9e3}h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.1;margin:.5rem 0 1rem}h2,h3{margin:.2rem 0 .6rem}
+main{max-width:1124px;margin:auto;padding:22px}.eyebrow{font-size:.77rem;font-weight:750;letter-spacing:.15em;text-transform:uppercase}
+section{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);margin:16px 0}
+label{display:inline-grid;gap:4px;font-weight:650;margin:0 14px 12px 0}
+select{background:white;border:1px solid #607a7c;border-radius:6px;padding:8px;color:var(--ink);font:inherit}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 22px}
+.card{background:#eaf5ef;border-radius:8px;padding:12px}.card strong{display:block;font-size:1.65rem;color:var(--teal)}
+small,.muted{color:var(--muted)}.split{display:grid;grid-template-columns:1fr 1fr;gap:24px}.chart-row{display:grid;grid-template-columns:4.8em 1fr 5.8em;gap:8px;align-items:center;margin:5px 0;font-size:.92rem}
+progress{width:100%;height:1rem;accent-color:var(--teal)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+a{color:var(--teal)}button{border:1px solid var(--teal);background:white;color:var(--teal);padding:7px;border-radius:6px;font:inherit}
+@media(max-width:680px){.split{grid-template-columns:1fr}.nowrap{overflow-x:auto}}
+</style></head>
+<body><header><p class="eyebrow">Dental operations case study</p>
+<h1>Schedule exposure &amp; payments</h1><p>Two public datasets. Two separate questions. No appointment-to-payment join.</p></header>
+<main>
+<section aria-labelledby="schedule-title">
+<p class="eyebrow muted">01 / Riyadh clinic · 2019</p><h2 id="schedule-title">Where is scheduled time exposed to no-shows?</h2>
+<p>Rank appointment blocks by affected hours rather than by no-show percentage alone.</p>
+<label>Month <select id="month"><option value="">All months</option></select></label>
+<label>Weekday <select id="weekday"><option value="">All days</option></select></label>
+<label>Repeat-row treatment <select id="basis"><option value="published">All published rows</option><option value="distinct source rows">Exact-repeat sensitivity</option></select></label>
+<div id="cards" class="cards" aria-live="polite"></div>
+<div class="split"><div><h3>Hours by scheduled start</h3><div id="chart"></div></div>
+<div class="nowrap"><h3>Schedule blocks to review</h3><table><thead><tr><th>Block</th><th>Bookings</th><th>No-show rate</th><th>Affected hours</th></tr></thead><tbody id="blocks"></tbody></table><p class="muted">Top six weekday/hour blocks with at least 30 bookings in the selection.</p></div></div>
+<p class="muted">Affected hours are scheduled hours associated with no-shows, not verified idle chair time. Exact repeated rows are retained by default because the file has no unique appointment ID.</p>
+</section>
+<section aria-labelledby="billing-title">
+<p class="eyebrow muted">02 / US Medicaid · 2023</p><h2 id="billing-title">What was paid per dental claim line?</h2>
+<p>Compare Kentucky with nearby states and the published U.S. benchmark for a single procedure.</p>
+<label>Procedure <select id="code"></select></label>
+<div class="nowrap"><table><thead><tr><th>Market</th><th>Paid per line</th><th>Published claim lines</th><th>Source quality flag</th></tr></thead><tbody id="bench"></tbody></table></div>
+<p class="muted">Published volume-weighted means, USD. Not billed charges, fee schedules, total clinic revenue, or payments for any appointment shown above. Missing benchmarks are not zeros. A published $0.00 is shown as reported.</p>
+</section>
+<section><h2>Data sources</h2><p><a href="https://doi.org/10.7717/peerj-cs.1147/supp-1">Alabdulkarim et al., PeerJ dental appointment supplement</a> · <a href="https://doi.org/10.17632/fy2cv46ybz.1">Kaya / Real Dental Costs Medicaid benchmarks</a> (<a href="https://realdentalcosts.com/en/methodology/">methodology</a>, CC BY 4.0).</p></section>
+</main>
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('payload').textContent);
+data.schedule = data.schedule.map(r=>Object.fromEntries(data.schedule_keys.map((key,i)=>[key,r[i]])));
+const el = id => document.getElementById(id);
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const num = new Intl.NumberFormat('en-US');
+const pct = new Intl.NumberFormat('en-US',{style:'percent',maximumFractionDigits:1});
+const hrs = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const ratio = (n,d) => d ? pct.format(n/d) : '—';
+const hour = h => String(h).padStart(2,'0')+':00';
+const keys = ['bookings','no_shows','booked_minutes','no_show_minutes'];
+const empty = () => Object.fromEntries(keys.map(k=>[k,0]));
+function add(total,r){for(const k of keys)total[k]+=r[k];return total;}
+function grouped(rows,key){
+ const map = new Map();
+ for(const r of rows){const k=key(r);if(!map.has(k))map.set(k,empty());add(map.get(k),r);}
+ return [...map];
+}
+function row(parent,values){const tr=parent.insertRow();for(const v of values)tr.insertCell().textContent=v;}
+function option(id,value,label){el(id).add(new Option(label,value));}
+for(const m of [...new Set(data.schedule.map(r=>r.month))].sort())option('month',m,m);
+days.forEach((d,i)=>option('weekday',i,d));
+const codes = new Map(data.finance.map(r=>[r.code,r.service]));
+for(const [code,label] of [...codes].sort())option('code',code,code+' · '+label);
+el('code').value='D0120';
+function attendance(){
+ const month=el('month').value, weekday=el('weekday').value, basis=el('basis').value;
+ const rows=data.schedule.filter(r=>r.basis===basis&&(!month||r.month===month)&&(weekday===''||r.weekday===Number(weekday)));
+ const n=rows.reduce(add,empty());
+ const metrics=[
+ ['Booked records',num.format(n.bookings)],['No-show rate',ratio(n.no_shows,n.bookings)],
+ ['Hours associated with no-shows',hrs.format(n.no_show_minutes/60)],
+ ['Share of booked minutes',ratio(n.no_show_minutes,n.booked_minutes)]];
+ el('cards').replaceChildren();
+ for(const [label,value] of metrics){
+  const tile=document.createElement('div');tile.className='card';
+  const text=document.createElement('strong');text.textContent=value;
+  tile.append(text,label);el('cards').append(tile);
+ }
+ const byHour=grouped(rows,r=>r.hour).sort((a,b)=>a[0]-b[0]);
+ const max=Math.max(1,...byHour.map(([,r])=>r.no_show_minutes));
+ el('chart').replaceChildren();
+ for(const [h,r] of byHour){
+  const item=document.createElement('div');item.className='chart-row';
+  const bar=document.createElement('progress');bar.max=max;bar.value=r.no_show_minutes;
+  bar.setAttribute('aria-label',hour(h)+' no-show hours');
+  item.append(hour(h),bar,hrs.format(r.no_show_minutes/60)+' h');el('chart').append(item);
+ }
+ if(!byHour.length)el('chart').textContent='No booked records in this selection.';
+ const blocks=grouped(rows,r=>r.weekday*24+r.hour).filter(([,r])=>r.bookings>=30)
+   .sort((a,b)=>b[1].no_show_minutes-a[1].no_show_minutes||a[0]-b[0]).slice(0,6);
+ const tbody=el('blocks');tbody.replaceChildren();
+ for(const [block,r] of blocks)row(tbody,[days[Math.floor(block/24)]+' '+hour(block%24),num.format(r.bookings),ratio(r.no_shows,r.bookings),hrs.format(r.no_show_minutes/60)]);
+ if(!blocks.length)row(tbody,['No eligible blocks','—','—','—']);
+}
+function billing(){
+ const tbody=el('bench');tbody.replaceChildren();
+ for(const state of ['KY','IN','OH','TN','US']){
+  const r=data.finance.find(x=>x.code===el('code').value&&x.state===state);
+  row(tbody,r?[state,usd.format(r.paid),num.format(r.lines),r.quality||'—']:[state,'Not published','—','—']);
+ }
+}
+for(const id of ['month','weekday','basis'])el(id).addEventListener('change',attendance);
+el('code').addEventListener('change',billing);
+attendance();billing();
+</script></body></html>
